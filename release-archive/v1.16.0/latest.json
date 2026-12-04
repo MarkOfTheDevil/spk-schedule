@@ -1,0 +1,11 @@
+{
+    "schemaVersion":  1,
+    "packageName":  "ru.spk.schedule",
+    "versionCode":  25,
+    "versionName":  "1.16.0",
+    "minSdk":  26,
+    "sizeBytes":  306290,
+    "sha256":  "4e1616dbe8933884ccbeac280ae6f113b3098f324e2162e5709a2255870b0374",
+    "apkUrl":  "https://github.com/MarkOfTheDevil/spk-schedule/releases/download/v1.16.0/SPK-Raspisanie-1.16.0.apk",
+    "notes":  "Свободные кабинеты с фильтрацией по корпусам.\nИзбранные преподаватели.\nВыходные и праздничные дни в календаре.\n18 новых тем — всего 48 цветовых схем.\nНовый динамический логотип.\nОбновлённый интерфейс избранного.\nОдноразовое уведомление о новой версии."
+}
