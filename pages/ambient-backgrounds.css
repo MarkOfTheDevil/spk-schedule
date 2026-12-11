@@ -1,0 +1,271 @@
+/* Linnea background effects adapted to the active PWA palette. */
+:root{
+ --ambient-blue:color-mix(in srgb,var(--neon,var(--green)) 64%,var(--heroStart,var(--green)));
+ --ambient-violet:var(--heroMid,var(--secondary,var(--green)));
+ --ambient-aqua:var(--limeStart,var(--lime));
+ --ambient-soft:color-mix(in srgb,var(--secondary,var(--heroEnd,var(--green))) 70%,var(--ambient-violet));
+ --ambient-flow:
+  radial-gradient(ellipse at 75% 19%,color-mix(in srgb,var(--heroEnd,var(--ambient-soft)) 53%,transparent),transparent 46%),
+  radial-gradient(ellipse at 22% 43%,color-mix(in srgb,var(--heroStart,var(--ambient-blue)) 55%,transparent),transparent 48%),
+  radial-gradient(ellipse at 70% 82%,color-mix(in srgb,var(--heroMid,var(--ambient-violet)) 50%,transparent),transparent 49%);
+}
+:root[data-theme="light"]{
+ --ambient-flow:
+  radial-gradient(ellipse at 75% 19%,color-mix(in srgb,var(--ambient-soft) 26%,transparent),transparent 46%),
+  radial-gradient(ellipse at 22% 43%,color-mix(in srgb,var(--ambient-blue) 25%,transparent),transparent 48%),
+  radial-gradient(ellipse at 70% 82%,color-mix(in srgb,var(--ambient-violet) 26%,transparent),transparent 49%);
+}
+:root[data-spk-backdrop] body{isolation:isolate}
+.spk-ambient-scene{
+ position:fixed;inset:0;z-index:-1;overflow:hidden;
+ background:var(--bg);pointer-events:none;
+}
+.spk-ambient-scene .ambient-field{display:block;position:absolute;pointer-events:none}
+.spk-ambient-scene[data-scene="flow"] .ambient-field{
+ inset:-10%;background:var(--ambient-flow);transform:translate3d(-2%,-1%,0);
+}
+:root[data-motion="on"] .spk-ambient-scene[data-scene="flow"] .ambient-field{
+ animation:spk-flow-drift 24s ease-in-out infinite alternate;
+}
+@keyframes spk-flow-drift{to{transform:translate3d(2%,2%,0)}}
+.spk-ambient-arc,.spk-backdrop-preview[data-scene="flow"]::after{
+ position:absolute;display:block;pointer-events:none;
+ inset:13% auto auto -20%;width:140%;height:38%;
+ border-top:2px solid color-mix(in srgb,var(--ambient-aqua) 48%,transparent);
+ border-radius:50%;opacity:.55;
+ background:linear-gradient(180deg,color-mix(in srgb,var(--ambient-blue) 20%,transparent),transparent 40%);
+ transform:translate3d(-3.57%,-7.89%,0) rotate(-21deg);
+}
+.spk-backdrop-control{display:grid;gap:8px;margin-top:16px}
+.spk-backdrop-control label{font-size:13px;font-weight:650}
+.spk-backdrop-control select{
+ min-width:0;width:100%;min-height:44px;padding:8px 11px;
+ border:1px solid var(--line);border-radius:var(--design-radius,10px);
+ font:inherit;color:var(--text);background:var(--panel2);
+}
+.spk-backdrop-preview{
+ position:relative;overflow:hidden;height:74px;
+ border:1px solid var(--line);border-radius:var(--design-radius,10px);background-color:var(--bg);
+}
+.spk-backdrop-preview[data-scene="flow"]{background-image:var(--ambient-flow)}
+.spk-backdrop-preview[data-scene="flow"]::after{content:"";inset-block-start:37%;transform:rotate(-9deg)}
+/* Give the whole rounded lesson tile the same reflected light. */
+:root[data-spk-backdrop="aurora"] #content .lesson{
+ background:color-mix(in srgb,var(--panel) 76%,transparent);
+}
+
+/* Aurora keeps the moving light in small layers. The field behind them is static. */
+:is(.spk-ambient-scene,.spk-backdrop-preview)[data-scene="aurora"]{
+ --aurora-field:linear-gradient(150deg,var(--bg) 8%,color-mix(in srgb,var(--bg),var(--ambient-blue) 19%) 53%,color-mix(in srgb,var(--bg),var(--ambient-violet) 26%));
+ --edge-wash:
+  linear-gradient(90deg,color-mix(in srgb,var(--ambient-blue) 26%,transparent),transparent 27%,transparent 75%,color-mix(in srgb,var(--ambient-soft) 22%,transparent)),
+  var(--aurora-field);
+ --led-core:color-mix(in srgb,color-mix(in srgb,var(--ambient-soft) 67%,var(--text)) 65%,transparent);
+ --led-halo:color-mix(in srgb,var(--ambient-soft) 43%,transparent);
+}
+:root[data-theme="light"] :is(.spk-ambient-scene,.spk-backdrop-preview)[data-scene="aurora"]{
+ --aurora-field:linear-gradient(150deg,var(--bg) 8%,color-mix(in srgb,var(--bg),var(--ambient-blue) 24%) 53%,color-mix(in srgb,var(--bg),var(--ambient-violet) 34%));
+ --led-core:color-mix(in srgb,white 89%,transparent);
+ --led-halo:color-mix(in srgb,var(--ambient-soft) 26%,transparent);
+}
+.spk-ambient-scene[data-scene="aurora"]{
+ background:var(--edge-wash);
+ --upper-life:11.8s;--upper-offset:-2.5s;
+ --bud-spread:calc(var(--led-size) * .21);
+ --light-ease:cubic-bezier(.39,.20,.61,.80);
+ --glide-ease:cubic-bezier(.38,.20,.62,.80);
+ --upper-x:14vw;--upper-y:2.4dvh;
+ --middle-x:3vw;--middle-y:8dvh;
+ --lower-x:14vw;--lower-y:6dvh;
+ --led-size:clamp(166px,min(59vw,40dvh),247px);
+ --led-size-secondary:clamp(151px,min(53vw,36dvh),225px);
+ --led-size-middle:clamp(157px,min(56vw,38dvh),235px);
+ --echo-size:clamp(54px,min(20vw,13dvh),84px);--echo-x:4.5vw;--echo-y:2dvh;
+}
+.spk-ambient-scene[data-scene="aurora"] .ambient-field{
+ inset:auto;width:var(--light-size);height:var(--light-size);
+ transform:translate3d(-50%,-50%,0);
+}
+:root[data-motion="on"] .spk-ambient-scene[data-scene="aurora"] .ambient-field{
+ animation:var(--light-cycle);
+}
+.spk-ambient-scene[data-scene="aurora"] :is(.ambient-glow,.ambient-ray){
+ --reflection-origin:46%;
+ --light-hue:var(--ambient-soft);
+ --light-center:color-mix(in srgb,var(--light-hue) 62%,var(--text));
+ --light-halo:color-mix(in srgb,var(--light-hue) 36%,transparent);
+ --light-core:color-mix(in srgb,var(--light-center) 54%,transparent);
+ background:radial-gradient(ellipse 43% 48% at var(--reflection-origin) 50%,
+  var(--light-core),
+  color-mix(in srgb,var(--light-core) 91%,var(--light-halo)) 28%,
+  color-mix(in srgb,var(--light-core) 56%,var(--light-halo)) 46%,
+  color-mix(in srgb,var(--light-halo) 91%,transparent) 61%,
+  color-mix(in srgb,var(--light-halo) 37%,transparent) 81%,
+  transparent);
+}
+.spk-ambient-scene[data-scene="aurora"] .ambient-glow{
+ top:17%;left:23%;--light-size:var(--led-size);
+ --light-cycle:linnea-life-upper var(--upper-life) var(--glide-ease) var(--upper-offset) infinite both;
+}
+.spk-ambient-scene[data-scene="aurora"] .ambient-ray{
+ top:80%;left:23%;--light-size:var(--led-size-secondary);
+ --light-hue:color-mix(in srgb,var(--ambient-soft) 70%,var(--ambient-blue));
+ --light-cycle:linnea-life-lower 9.7s var(--glide-ease) -1.05s infinite both;
+}
+.spk-ambient-scene[data-scene="aurora"] .ambient-middle{
+ top:47%;left:83%;--light-size:var(--led-size-middle);
+ --reflection-origin:54%;
+ --light-hue:color-mix(in srgb,var(--ambient-soft) 83%,var(--ambient-violet));
+ --light-cycle:linnea-life-middle 11s var(--light-ease) -.35s infinite both;
+}
+.spk-ambient-scene[data-scene="aurora"] .ambient-echo{
+ top:15%;left:85%;--light-size:var(--echo-size);
+ --echo-color:color-mix(in srgb,var(--ambient-soft) 64%,white);
+ --echo-core:color-mix(in srgb,var(--echo-color) 51%,transparent);
+ --echo-halo:color-mix(in srgb,var(--ambient-soft) 28%,transparent);
+ --light-cycle:linnea-life-echo var(--upper-life) var(--light-ease) var(--upper-offset) infinite both;
+ background:radial-gradient(ellipse 48% 39% at 50% 50%,var(--echo-core),var(--echo-halo) 47%,transparent 100%);
+}
+.spk-ambient-scene[data-scene="aurora"] .echo-left{
+ top:44.5%;left:10%;--echo-size:clamp(34px,13vw,56px);
+ --echo-x:3vw;--echo-y:2.5dvh;
+ --echo-color:color-mix(in srgb,var(--ambient-aqua) 38%,var(--ambient-soft));
+ --echo-core:color-mix(in srgb,var(--echo-color) 62%,transparent);
+ --echo-halo:color-mix(in srgb,var(--echo-color) 33%,transparent);
+ --light-cycle:linnea-life-echo-left 7.3s var(--light-ease) -2.2s infinite both;
+}
+.spk-ambient-scene[data-scene="aurora"] .echo-right{
+ top:81%;left:94.5%;--echo-size:clamp(30px,11vw,49px);
+ --echo-x:3vw;--echo-y:1.7dvh;
+ --echo-core:color-mix(in srgb,var(--echo-color) 60%,transparent);
+ --echo-halo:color-mix(in srgb,var(--ambient-soft) 34%,transparent);
+ --light-cycle:linnea-life-echo-right 7.3s var(--light-ease) -5.85s infinite both;
+}
+.spk-ambient-scene[data-scene="aurora"] .ambient-bud{
+ top:17%;left:23%;--light-size:calc(var(--led-size) * .17);opacity:0;
+ --bud-color:color-mix(in srgb,var(--ambient-soft) 67%,white);
+ --bud-core:color-mix(in srgb,var(--bud-color) 66%,transparent);
+ --bud-halo:color-mix(in srgb,var(--ambient-soft) 33%,transparent);
+ --light-cycle:linnea-life-bud-left var(--upper-life) ease-in-out var(--upper-offset) infinite both;
+ background:radial-gradient(ellipse 49% 40% at 50% 50%,var(--bud-core),var(--bud-halo) 42%,transparent 100%);
+}
+.spk-ambient-scene[data-scene="aurora"] .bud-right{
+ --light-size:calc(var(--led-size) * .13);
+ --bud-color:color-mix(in srgb,var(--ambient-aqua) 38%,white);
+ --light-cycle:linnea-life-bud-right var(--upper-life) ease-in-out var(--upper-offset) infinite both;
+}
+:root[data-theme="light"] .spk-ambient-scene[data-scene="aurora"] :is(.ambient-glow,.ambient-ray){
+ --light-halo:color-mix(in srgb,var(--light-hue) 29%,transparent);
+ --light-core:color-mix(in srgb,white 91%,transparent);
+}
+:root[data-theme="light"] .spk-ambient-scene[data-scene="aurora"] .ambient-echo{
+ --echo-core:color-mix(in srgb,white 91%,transparent);
+ --echo-halo:color-mix(in srgb,var(--ambient-soft) 20%,transparent);
+}
+:root[data-theme="light"] .spk-ambient-scene[data-scene="aurora"] .ambient-bud{
+ --bud-core:color-mix(in srgb,white 86%,transparent);
+ --bud-halo:color-mix(in srgb,var(--ambient-soft) 23%,transparent);
+}
+
+/* Keep whole halos apart on compact portrait screens and in landscape. */
+@media(orientation:portrait) and (max-height:680px){
+ .spk-ambient-scene[data-scene="aurora"] :is(.ambient-glow,.ambient-bud){top:16.5%}
+ .spk-ambient-scene[data-scene="aurora"] .ambient-middle{top:49.5%;left:86%}
+}
+@media(orientation:portrait) and (min-height:701px){
+ .spk-ambient-scene[data-scene="aurora"] .echo-left{top:43%}
+}
+@media(orientation:landscape){
+ .spk-ambient-scene[data-scene="aurora"]{
+  --upper-x:7.5vw;--upper-y:7dvh;
+  --middle-x:4.5vw;--middle-y:11dvh;
+  --lower-x:7vw;--lower-y:9dvh;
+ }
+ .spk-ambient-scene[data-scene="aurora"] :is(.ambient-glow,.ambient-bud){top:25%;left:14%}
+ .spk-ambient-scene[data-scene="aurora"] .ambient-ray:not(.ambient-middle){top:31%;left:86%}
+ .spk-ambient-scene[data-scene="aurora"] .ambient-middle{top:68%;left:50%}
+ .spk-ambient-scene[data-scene="aurora"] .ambient-echo{top:82%;left:15%}
+ .spk-ambient-scene[data-scene="aurora"] .echo-left{top:17%;left:49%}
+ .spk-ambient-scene[data-scene="aurora"] .echo-right{top:83%;left:86%}
+}
+@media(orientation:landscape) and (max-width:560px){
+ .spk-ambient-scene[data-scene="aurora"]{--upper-x:6vw;--middle-x:3.5vw;--lower-x:6vw}
+ .spk-ambient-scene[data-scene="aurora"] :is(.ambient-glow,.ambient-bud){top:18%}
+ .spk-ambient-scene[data-scene="aurora"] .ambient-middle{top:72%}
+ .spk-ambient-scene[data-scene="aurora"] .ambient-ray:not(.ambient-middle){top:22%}
+}
+.spk-backdrop-preview[data-scene="aurora"]{
+ background-image:
+  radial-gradient(ellipse 7px 5px at 90% 15%,var(--led-halo),transparent 100%),
+  radial-gradient(ellipse 5px 4px at 7% 48%,var(--led-halo),transparent 100%),
+  radial-gradient(ellipse 5px 4px at 92% 84%,var(--led-halo),transparent 100%),
+  radial-gradient(ellipse 12px 13px at 20% 22%,var(--led-core),var(--led-halo) 57%,transparent 100%),
+  radial-gradient(ellipse 12px 13px at 80% 47%,var(--led-core),var(--led-halo) 57%,transparent 100%),
+  radial-gradient(ellipse 12px 13px at 22% 80%,var(--led-core),var(--led-halo) 57%,transparent 100%),
+  var(--edge-wash);
+}
+
+/* Relocation and size changes happen only at zero opacity. */
+@keyframes linnea-life-upper{
+ 0%,6%,59%,100%{transform:translate3d(calc(-50% - var(--upper-x)),calc(-50% + var(--upper-y) * .24),0);opacity:0}
+ 17%{transform:translate3d(calc(-50% - var(--upper-x) * .53),calc(-50% - var(--upper-y) * .72),0);opacity:.88}
+ 30%{transform:translate3d(calc(-50% + var(--upper-x) * .14),calc(-50% - var(--upper-y)),0);opacity:.97}
+ 43%{transform:translate3d(calc(-50% + var(--upper-x) * .72),calc(-50% + var(--upper-y) * .08),0);opacity:.66}
+ 53%{transform:translate3d(calc(-50% + var(--upper-x)),calc(-50% + var(--upper-y) * .40),0);opacity:0}
+}
+@keyframes linnea-life-lower{
+ 0%,6%,97%,100%{transform:translate3d(calc(-50% + var(--lower-x)),calc(-50% - var(--lower-y) * .47),0);opacity:0}
+ 18%{transform:translate3d(calc(-50% + var(--lower-x) * .53),calc(-50% - var(--lower-y) * .10),0);opacity:.93}
+ 33%{transform:translate3d(calc(-50% - var(--lower-x) * .23),calc(-50% + var(--lower-y) * .49),0);opacity:.94}
+ 48%{transform:translate3d(calc(-50% - var(--lower-x)),calc(-50% + var(--lower-y) * .97),0);opacity:0}
+ 56%{transform:translate3d(calc(-50% + var(--lower-x) * .56),calc(-50% + var(--lower-y) * .57),0) scale(.28);opacity:0}
+ 68%{transform:translate3d(calc(-50% + var(--lower-x) * .23),calc(-50% + var(--lower-y) * .42),0) scale(.31);opacity:.81}
+ 78%{transform:translate3d(calc(-50% - var(--lower-x) * .17),calc(-50% + var(--lower-y) * .20),0) scale(.29);opacity:.65}
+ 91%{transform:translate3d(calc(-50% - var(--lower-x) * .65),calc(-50% - var(--lower-y) * .22),0) scale(.25);opacity:0}
+}
+@keyframes linnea-life-middle{
+ 0%,7%,97%,100%{transform:translate3d(calc(-50% + var(--middle-x) * .32),calc(-50% + var(--middle-y)),0);opacity:0}
+ 19%{transform:translate3d(calc(-50% - var(--middle-x) * .60),calc(-50% + var(--middle-y) * .44),0);opacity:.89}
+ 38%{transform:translate3d(calc(-50% - var(--middle-x) * .43),calc(-50% - var(--middle-y) * .66),0);opacity:.97}
+ 54%{transform:translate3d(calc(-50% + var(--middle-x) * .14),calc(-50% - var(--middle-y)),0);opacity:0}
+ 62%{transform:translate3d(calc(-50% + var(--middle-x) * .68),calc(-50% - var(--middle-y) * .39),0) scale(.42);opacity:0}
+ 75%{transform:translate3d(calc(-50% + var(--middle-x) * .51),calc(-50% + var(--middle-y) * .06),0) scale(.48);opacity:.85}
+ 90%{transform:translate3d(calc(-50% + var(--middle-x) * .20),calc(-50% + var(--middle-y) * .77),0) scale(.41);opacity:0}
+}
+@keyframes linnea-life-bud-left{
+ 0%,57%,100%{transform:translate3d(calc(-50% - var(--bud-spread) * .88),calc(-50% - var(--bud-spread) * .28),0);opacity:0}
+ 65%{transform:translate3d(calc(-50% - var(--bud-spread) * .78),calc(-50% - var(--bud-spread) * .14),0);opacity:.92}
+ 74%{transform:translate3d(calc(-50% - var(--bud-spread) * .64),calc(-50% + var(--bud-spread) * .12),0);opacity:.74}
+ 84%{transform:translate3d(calc(-50% - var(--bud-spread) * .61),calc(-50% + var(--bud-spread) * .34),0);opacity:0}
+}
+@keyframes linnea-life-bud-right{
+ 0%,67%,100%{transform:translate3d(calc(-50% + var(--bud-spread) * .60),calc(-50% + var(--bud-spread) * .37),0);opacity:0}
+ 75%{transform:translate3d(calc(-50% + var(--bud-spread) * .76),calc(-50% + var(--bud-spread) * .23),0);opacity:.97}
+ 85%{transform:translate3d(calc(-50% + var(--bud-spread) * .94),calc(-50% - var(--bud-spread) * .10),0);opacity:.74}
+ 94%{transform:translate3d(calc(-50% + var(--bud-spread) * .99),calc(-50% - var(--bud-spread) * .31),0);opacity:0}
+}
+@keyframes linnea-life-echo{
+ 0%,100%{transform:translate3d(calc(-50% - var(--echo-x) * .45),calc(-50% - var(--echo-y) * .16),0);opacity:.86}
+ 10%{transform:translate3d(calc(-50% + var(--echo-x) * .15),calc(-50% - var(--echo-y) * .61),0);opacity:.78}
+ 19%{transform:translate3d(calc(-50% + var(--echo-x) * .70),calc(-50% - var(--echo-y) * .82),0);opacity:0}
+ 42%{transform:translate3d(calc(-50% + var(--echo-x) * .43),calc(-50% + var(--echo-y) * .81),0) scale(.63);opacity:0}
+ 51%{transform:translate3d(calc(-50% + var(--echo-x) * .16),calc(-50% + var(--echo-y) * .43),0) scale(.69);opacity:.82}
+ 59%{transform:translate3d(calc(-50% - var(--echo-x) * .26),calc(-50% + var(--echo-y) * .26),0) scale(.67);opacity:.76}
+ 66%{transform:translate3d(calc(-50% - var(--echo-x) * .75),calc(-50% + var(--echo-y) * .19),0) scale(.61);opacity:0}
+ 84%{transform:translate3d(calc(-50% - var(--echo-x) * .82),calc(-50% + var(--echo-y) * .38),0);opacity:0}
+ 92%{transform:translate3d(calc(-50% - var(--echo-x) * .68),calc(-50% + var(--echo-y) * .30),0);opacity:.84}
+}
+@keyframes linnea-life-echo-left{
+ 0%,7%,100%{transform:translate3d(calc(-50% - var(--echo-x) * .44),calc(-50% + var(--echo-y) * .81),0) scale(.79);opacity:0}
+ 18%{transform:translate3d(calc(-50% - var(--echo-x) * .11),calc(-50% + var(--echo-y) * .38),0) scale(.90);opacity:.86}
+ 37%{transform:translate3d(calc(-50% + var(--echo-x) * .13),calc(-50% - var(--echo-y) * .64),0);opacity:.94}
+ 56%{transform:translate3d(calc(-50% + var(--echo-x) * .34),calc(-50% - var(--echo-y) * .86),0) scale(.92);opacity:.74}
+ 74%{transform:translate3d(calc(-50% + var(--echo-x) * .54),calc(-50% - var(--echo-y) * .44),0) scale(.77);opacity:0}
+}
+@keyframes linnea-life-echo-right{
+ 0%,7%,100%{transform:translate3d(calc(-50% + var(--echo-x) * .56),calc(-50% + var(--echo-y) * .75),0) scale(.79);opacity:0}
+ 18%{transform:translate3d(calc(-50% - var(--echo-x) * .03),calc(-50% + var(--echo-y) * .27),0) scale(.92);opacity:.84}
+ 37%{transform:translate3d(calc(-50% - var(--echo-x) * .62),calc(-50% - var(--echo-y) * .55),0);opacity:.92}
+ 56%{transform:translate3d(calc(-50% - var(--echo-x) * .77),calc(-50% - var(--echo-y) * .61),0) scale(.91);opacity:.73}
+ 74%{transform:translate3d(calc(-50% - var(--echo-x) * .25),calc(-50% - var(--echo-y) * .26),0) scale(.75);opacity:0}
+}
