@@ -2,6 +2,10 @@
   --system-left: env(safe-area-inset-left, 0px);
   --system-right: env(safe-area-inset-right, 0px);
 }
+@media (max-width: 719px) and (orientation: portrait) {
+  #app-shell .page-area { padding-top: calc(8px + var(--system-top)); }
+  #app-shell > .bottom-nav { margin-bottom: 5px; }
+}
 .pwa-update-banner:not([hidden]) {
   position: fixed;
   z-index: 45;
