@@ -655,3 +655,11 @@ html,body{overflow-x:hidden}body{overscroll-behavior-x:none}#motion-content{over
  56%{transform:translate3d(calc(-50% - var(--echo-x) * .77),calc(-50% - var(--echo-y) * .61),0) scale(.91);opacity:.73}
  74%{transform:translate3d(calc(-50% - var(--echo-x) * .25),calc(-50% - var(--echo-y) * .26),0) scale(.75);opacity:0}
 }
+
+.statusline.source-ribbon.has-refresh-label{grid-template-columns:minmax(0,1fr) auto}
+.source-refresh.iconbtn.has-text{width:auto;padding-inline:9px;gap:5px;font-size:12px}
+.rooms-status{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));overflow:visible}
+.rooms-status button{white-space:normal;overflow-wrap:anywhere}
+.rooms-count{margin:8px 0}
+.reminder-target{margin:0;line-height:1.45}
+.crk-room-label{white-space:break-spaces}
