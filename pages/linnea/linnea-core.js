@@ -57,31 +57,68 @@
   cache.set(k,map);return map;
  }
  const hasRoom=s=>!genericRoom(s)&&!/^(?:онлайн|online|дистанционно|неизвестно|[—–-])$/i.test(s.trim());
- const jointKey=row=>hasRoom(row.room)&&!placeholder(row.subject)&&P.key(row.teacher)?JSON.stringify([row.start,row.end,P.key(row.subject),P.key(row.teacher),P.key(row.room)]):'';
+ const roomKey=s=>s.toLocaleUpperCase('ru-RU').replace(/^АУД\.?\s*/,'').replace(/\s+/g,'');
+ const sharedBlock=(value,source)=>typeof value==='string'&&value.startsWith(source+':')&&/^(?:spk|crk:(?:even|odd)):[1-9]\d{0,3}:[1-9]\d{0,3}$/.test(value);
  const mergeGroups=groups=>[...new Map(groups.map(g=>[g.id,g])).values()];
  const groupLabels=groups=>[...new Map(groups.map(g=>[P.key(g.name),g.name])).values()].sort((a,b)=>a.localeCompare(b,'ru',{numeric:true}));
- function teacherSessions(rows,entity,week,day){
-  const candidates=new Map(),out=[];
-  for(const row of rows){const key=jointKey(row);if(!key){out.push(row);continue;}let group=candidates.get(key);if(!group)candidates.set(key,group=[]);group.push(row);}
-  for(const [key,items] of candidates){
-   const groups=mergeGroups(items.flatMap(l=>l.groups)),labels=groupLabels(groups);
-   // The two tables can number the same time differently. Merge across
-   // groups only when each group maps to one record for this session.
-   const memberships=items.flatMap(l=>groupLabels(l.groups).map(P.key));
-   if(labels.length<2||new Set(memberships).size!==memberships.length){out.push(...items);continue;}
-   const first=items[0];
-   out.push({...first,id:JSON.stringify([entity.name,week,day,'joint',key]),groups,group:labels.join(', '),combined:true,
-    origins:items.flatMap(l=>l.origins),sources:[...new Set(items.flatMap(l=>l.sources))]});
+ function teacherSlot(row){
+  const start=minutes(row.start),end=minutes(row.end),teacher=P.key(row.teacher);
+  return teacher&&start!==null&&end!==null&&end>start?JSON.stringify([row.week,row.day,teacher,start,end]):'';
+ }
+ function bucket(rows,keyFor){
+  const groups=new Map();
+  for(const row of rows){
+   const key=keyFor(row);
+   if(!key){groups.set(row,[row]);continue;}
+   if(!groups.has(key))groups.set(key,[]);
+   groups.get(key).push(row);
   }
-  return out;
+  return groups;
+ }
+ function compatibleMeeting(rows){
+  const subjects=new Set(rows.filter(r=>!placeholder(r.subject)).map(r=>P.key(r.subject)));
+  const rooms=new Set(rows.filter(r=>hasRoom(r.room)).map(r=>roomKey(r.room)));
+  return subjects.size<=1&&rooms.size<=1;
+ }
+ function teacherSessions(rows,entity,week,day){
+  function join(input,keyFor,proof){
+   const out=[];
+   for(const [key,items] of bucket(input,keyFor)){
+    const groups=mergeGroups(items.flatMap(l=>l.groups)),labels=groupLabels(groups);
+    const memberships=items.flatMap(l=>groupLabels(l.groups).map(P.key));
+    if(typeof key!=='string'||labels.length<2||new Set(memberships).size!==memberships.length||!compatibleMeeting(items)){
+     out.push(...items);continue;
+    }
+    const first=items[0];
+    out.push({...first,id:JSON.stringify([entity.name,week,day,'joint',proof,key]),groups,group:labels.join(', '),combined:true,
+     subject:items.find(l=>!placeholder(l.subject))?.subject||first.subject,room:items.find(l=>hasRoom(l.room))?.room||first.room,
+     origins:items.flatMap(l=>l.origins),sources:[...new Set(items.flatMap(l=>l.sources))]});
+   }
+   return out;
+  }
+  const sourced=join(rows,row=>row.sharedBlocks.length===1&&teacherSlot(row)?JSON.stringify([teacherSlot(row),row.sharedBlocks[0]]):'','excel');
+  return join(sourced,row=>teacherSlot(row)&&hasRoom(row.room)&&!placeholder(row.subject)
+   ?JSON.stringify([teacherSlot(row),P.key(row.subject),roomKey(row.room)]):'','match');
+ }
+ function teacherCards(rows){
+  const cards=[];
+  for(const [key,records] of bucket(rows,teacherSlot)){
+   const groups=mergeGroups(records.flatMap(row=>row.groups));
+   if(typeof key!=='string'||records.length<2||groupLabels(groups).length<2){cards.push(...records);continue;}
+   cards.push({...records[0],id:JSON.stringify(['teacher-slot',key]),records,groups,combined:false});
+  }
+  return cards;
  }
  function flatten(data,entity,week,day){
   if(!entity)return [];const records=dayIndex(data,week,day),seen=new Map();
   for(const t of entity.targets)for(const {g,l,v,source} of records.get(t.id||JSON.stringify([t.kind,t.campus,t.value]))||[]){
-   const key=JSON.stringify([l.number,l.start,l.end,P.key(v.subject),P.key(v.teacher),P.key(v.room),entity.kind==='teacher'&&(!hasRoom(v.room)||placeholder(v.subject))?groupKey(g):'']);
+   // Keep the original groups separate until the common slot is verified.
+   const teacher=entity.kind==='teacher';
+   const key=JSON.stringify([l.number,l.start,l.end,P.key(v.subject),P.key(v.teacher),teacher?roomKey(v.room||''):P.key(v.room),teacher?groupKey(g):'']);
    let row=seen.get(key);
-   if(!row){row={id:JSON.stringify([entity.name,week,day,key]),idx:l.number,start:l.start,end:l.end,subject:v.subject||'Занятие',teacher:v.teacher||'',room:v.room||'не указан',source,sources:[],group:'',groups:[],origins:[],raw:l,day,week};seen.set(key,row);}
+   if(!row){row={id:JSON.stringify([entity.name,week,day,key]),idx:l.number,start:l.start,end:l.end,subject:v.subject||'Занятие',teacher:v.teacher||'',room:v.room||'не указан',source,sources:[],group:'',groups:[],origins:[],sharedBlocks:[],raw:l,day,week};seen.set(key,row);}
    if(!row.sources.includes(source))row.sources.push(source);
+   if(sharedBlock(v.sharedBlock,source)&&!row.sharedBlocks.includes(v.sharedBlock))row.sharedBlocks.push(v.sharedBlock);
    const original=originalVariants.get(v)||v;
    if(!row.origins.some(o=>o.groupId===g.id&&o.number===l.number&&o.variant===original))row.origins.push({groupId:g.id,number:l.number,variant:original});
    const groups=v.groups||[{id:g.id,name:g.name,subgroups:[v.subgroup||0]}];
@@ -124,5 +161,5 @@
   if(typeof p.backgroundStyle==='string')out.backgroundStyle=backdropStyle(p.backgroundStyle);
   if(P.date(p.anchorDate))out.anchorDate=p.anchorDate;return out;
  }
- return {valid,index,prepare,minutes,flatten,countPairs,groupLabels,sourceStatus,intervals,overlap,migrate,backup,backdropStyle};
+ return {valid,index,prepare,minutes,flatten,teacherCards,countPairs,groupLabels,sourceStatus,intervals,overlap,migrate,backup,backdropStyle};
 });

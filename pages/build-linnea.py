@@ -1,5 +1,5 @@
-"""Assemble the Linnea PWA. Keep the compatible parsers and public offline
-fallbacks from the previous Pages package without editing the archive."""
+"""Assemble the Linnea PWA using public offline fallbacks from the previous
+Pages package without editing the archive."""
 import hashlib
 import json
 import os
@@ -15,7 +15,7 @@ PACKAGE = ROOT / "SPK-iPhone-PWA-GitHub-Pages-3.0.0.zip"
 SOURCE = ROOT / "pages" / "linnea"
 FALLBACKS = (
     "schedule.json", "schedule-crk.json", "schedule-sync.js",
-    "parser.js", "crk-parser.js", "store.js", "vendor/fflate.js",
+    "store.js", "vendor/fflate.js",
 )
 
 

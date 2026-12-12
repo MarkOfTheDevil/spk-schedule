@@ -1,5 +1,5 @@
 'use strict';
-const APP_VERSION='2.0.7';
+const APP_VERSION='2.0.8';
 const DAYS=['Понедельник','Вторник','Среда','Четверг','Пятница','Суббота','Воскресенье'];
 const SHORTDAYS=['Пн','Вт','Ср','Чт','Пт','Сб','Вс'];
 const GROUPS=[],TEACHERS=[],SUBJECTS=[],SOURCE={};

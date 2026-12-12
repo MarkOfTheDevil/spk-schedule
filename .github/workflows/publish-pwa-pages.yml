@@ -7,6 +7,7 @@ on:
       - "SPK-iPhone-PWA-GitHub-Pages-3.0.0.zip"
       - ".github/workflows/publish-pwa-pages.yml"
       - "pages/build-linnea.py"
+      - "pages/linnea-joint.test.js"
       - "pages/linnea/**"
   schedule:
     - cron: "37 */2 * * *"
@@ -37,6 +38,7 @@ jobs:
           set -euo pipefail
           python3 pages/build-linnea.py _site
           for script in _site/*.js; do node --check "$script"; done
+          node --test pages/linnea-joint.test.js
 
       - name: Download and validate current Excel files
         shell: bash
