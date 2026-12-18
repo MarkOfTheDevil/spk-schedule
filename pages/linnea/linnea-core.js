@@ -100,6 +100,17 @@
   return join(sourced,row=>teacherSlot(row)&&hasRoom(row.room)&&!placeholder(row.subject)
    ?JSON.stringify([teacherSlot(row),P.key(row.subject),roomKey(row.room)]):'','match');
  }
+ // Presentation only. Keep the original variants and their change history.
+ function groupCards(rows){
+  const keyOf=row=>{
+   const start=minutes(row.start),end=minutes(row.end);
+   return start!==null&&end!==null&&end>start?JSON.stringify([row.week,row.day,P.key(row.group),start,end]):'';
+  };
+  return [...bucket(rows,keyOf)].map(([key,variants])=>variants.length===1?variants[0]:{
+   ...variants[0],id:JSON.stringify(['group-slot',key]),groupVariants:variants,
+   origins:variants.flatMap(row=>row.origins),sources:[...new Set(variants.flatMap(row=>row.sources))]
+  });
+ }
  function teacherCards(rows){
   const cards=[];
   for(const [key,records] of bucket(rows,teacherSlot)){
@@ -161,5 +172,5 @@
   if(typeof p.backgroundStyle==='string')out.backgroundStyle=backdropStyle(p.backgroundStyle);
   if(P.date(p.anchorDate))out.anchorDate=p.anchorDate;return out;
  }
- return {valid,index,prepare,minutes,flatten,teacherCards,countPairs,groupLabels,sourceStatus,intervals,overlap,migrate,backup,backdropStyle};
+ return {valid,index,prepare,minutes,flatten,teacherCards,groupCards,countPairs,groupLabels,sourceStatus,intervals,overlap,migrate,backup,backdropStyle};
 });

@@ -13,7 +13,7 @@ function nav(){return `<nav class="bottom-nav" aria-label="Основные ра
 function side(){return `<aside class="sidebar" aria-label="Навигация"><div class="sidebrand"><span class="brand-mark" role="img" aria-label="Linnea"></span></div>${tabs().map(t=>`<button class="nav-btn ${S.rootTab===t.id?'active':''}" data-tab="${t.id}">${ic(t.icon)}<span>${t.label}</span></button>`).join('')}</aside>`}
 function timeLabel(l){return `${l.start}–${l.end}`}
 function lessonCards(rows,target){
- return INDEX.byName.get(target)?.kind==='teacher'?LinneaCore.teacherCards(rows):rows;
+ return INDEX.byName.get(target)?.kind==='teacher'?LinneaCore.teacherCards(rows):LinneaCore.groupCards(rows);
 }
 function combinedGroups(l,expanded=false){
  if(!l.combined)return '';
@@ -43,6 +43,16 @@ function slotRecords(l,expanded=false){
   return `<span class="slot-record"><span class="slot-record-info"><strong>${esc(r.group)} · ${esc(sources)}</strong><small>${esc(subject)}</small></span><span class="slot-record-room">${roomMarkup(r.room)}</span></span>${expanded?lessonChanges(r):''}`;
  }).join('')}</span>`;
 }
+function groupVariantRows(l,target,open=false){
+ const showSource=l.sources.length>1;
+ return `<span class="group-variants">${l.groupVariants.map(r=>{
+  const subgroups=[...new Set(r.origins.map(o=>Number(o.variant.subgroup)||0))];
+  const subgroup=subgroups.length===1&&subgroups[0]?`${subgroups[0]}-я подгруппа`:'';
+  const source=showSource?r.sources.map(sourceName).join(' + '):'';
+  const context=[subgroup,source].filter(Boolean).join(' · ');
+  return `<span class="group-variant"><span class="subject">${esc(r.subject)}</span><span class="meta">${lessonMeta(r,target)}</span>${context?`<span class="meta variant-context">${esc(context)}</span>`:''}${r.changed?'<span class="updated">Расписание изменилось</span>':''}${open?lessonChanges(r)+`<span class="expand-actions"><span class="chip-btn" data-copy-lesson="${esc(r.id)}">${ic('copy','sm')} Копировать</span></span>`:''}</span>`;
+ }).join('')}</span>`;
+ }
 function lessonChanges(l){
  if(!l.changes?.length)return '';
  const distinct=new Map(l.changes.map(n=>[JSON.stringify([n.group,SpkChanges.comparison(n.diff)]),n]));
@@ -50,10 +60,10 @@ function lessonChanges(l){
 }
 function lessonCard(l,opts={}){
  const open=S.expanded===l.id,meta=lessonMeta(l,opts.target);
- const content=l.records
+ const content=l.groupVariants?groupVariantRows(l,opts.target,open):l.records
    ?`<span class="slot-heading"><span class="subject">${slotTitle(l)}</span>${ic(open?'up':'down','sm')}</span>${slotWarning()}${l.records.some(r=>r.changed)?'<span class="updated">Расписание изменилось</span>':''}${slotRecords(l,open)}${open?`<span class="expand"><span class="mini muted">${esc(l.teacher)} · ${esc(timeLabel(l))}</span></span>`:''}`
    :`<span class="subject">${esc(l.subject)}</span>${meta?`<span class="meta">${meta}</span>`:''}${combinedGroups(l,open)}${l.changed?'<span class="updated">Расписание изменилось</span>':''}${open?`<span class="expand"><span class="mini muted">Время ${esc(timeLabel(l))} · ${l.week==='even'?'чётная':'нечётная'} неделя</span>${lessonChanges(l)}<span class="expand-actions"><span class="chip-btn" data-copy-lesson="${esc(l.id)}">${ic('copy','sm')} Копировать</span>${l.teacher?`<span class="chip-btn" data-fav="${esc(l.teacher)}">${ic('star','sm')} ${S.favorites.includes(l.teacher)?'Убрать преподавателя из избранного':'Сохранить преподавателя'}</span>`:''}<span class="chip-btn" data-action="share">${ic('share','sm')} Поделиться</span></span></span>`:''}`;
- return `<div class="lesson ${opts.active?'active':''}${l.records?' lesson-slot':''}" data-longpress="${esc(l.id)}"><div class="times">${esc(l.start)}<small>${esc(l.end)}</small></div><div class="dotrail"><i class="node"></i></div><button class="entry" data-lesson="${esc(l.id)}" aria-expanded="${open}">${content}</button></div>`;
+ return `<div class="lesson ${opts.active?'active':''}${l.records?' lesson-slot':l.groupVariants?' group-slot':''}" data-longpress="${esc(l.id)}"><div class="times">${esc(l.start)}<small>${esc(l.end)}</small></div><div class="dotrail"><i class="node"></i></div><button class="entry" data-lesson="${esc(l.id)}" aria-expanded="${open}">${content}</button></div>`;
 }
 function lessonTimeline(rows,opts={}){
  if(!rows.length)return `<div class="surface empty compact-empty">${ic('calendar','xl')}<div class="empty-copy"><h3>${opts.noData?'Нет доступных данных':'Занятий нет'}</h3><p>${opts.noData?'Выберите другое расписание или обновите данные.':'На выбранный день в таблице нет пар.'}</p>${opts.noData?b('Проверить источники','health','','btn secondary'):''}</div></div>`;
@@ -64,7 +74,7 @@ function scheduleTracker(rows,target){
  const l=nearestLesson(lessonCards(rows,target));if(!l)return '';
  const live=isCurrentLesson(l),progress=live?lessonProgress(l):0,numbers=[...new Set(l.origins.map(n=>Number(n.number)).filter(n=>Number.isSafeInteger(n)&&n>0))];
  const meta=lessonMeta(l,target);
- return `<section class="hero home-tracker" aria-label="${live?'Текущая пара':'Ближайшая пара'}"><div class="row between tracker-heading"><span class="hero-over">${live?'Сейчас идёт':'Ближайшая пара'}</span>${!l.records&&numbers.length===1?`<span class="tracker-number">${numbers[0]}-я пара по таблице</span>`:''}</div><div class="time">${esc(timeLabel(l))}</div>${l.records?`<h2>${slotTitle(l)}</h2>${slotWarning()}${slotRecords(l)}`:`<h2>${esc(l.subject)}</h2><p class="sub">${meta}</p>${combinedGroups(l,true)}`}${live?`<div class="meter" role="progressbar" aria-label="Ход пары" aria-valuenow="${progress}"><i style="width:${progress}%"></i></div>`:''}</section>`;
+ return `<section class="hero home-tracker" aria-label="${live?'Текущая пара':'Ближайшая пара'}"><div class="row between tracker-heading"><span class="hero-over">${live?'Сейчас идёт':'Ближайшая пара'}</span>${!l.records&&numbers.length===1?`<span class="tracker-number">${numbers[0]}-я пара по таблице</span>`:''}</div><div class="time">${esc(timeLabel(l))}</div>${l.groupVariants?groupVariantRows(l,target):l.records?`<h2>${slotTitle(l)}</h2>${slotWarning()}${slotRecords(l)}`:`<h2>${esc(l.subject)}</h2><p class="sub">${meta}</p>${combinedGroups(l,true)}`}${live?`<div class="meter" role="progressbar" aria-label="Ход пары" aria-valuenow="${progress}"><i style="width:${progress}%"></i></div>`:''}</section>`;
 }
 function home(){
  const tar=currentTarget(),rows=displayedLessons(),available=targetAvailable(tar);
@@ -97,6 +107,7 @@ function scheduleSummary(rows,target,withTotal=false){
  return quantity(LinneaCore.countPairs(rows),'интервал','интервала','интервалов');
 }
 function weekLesson(l,target){
+ if(l.groupVariants)return `<li class="week-lesson group-slot"><div class="week-lesson-time"><time>${esc(l.start)}</time><time>${esc(l.end)}</time></div><div class="week-lesson-details">${groupVariantRows(l,target)}</div></li>`;
  if(l.records)return `<li class="week-lesson week-lesson-slot"><div class="week-lesson-time"><time>${esc(l.start)}</time><time>${esc(l.end)}</time></div><div class="week-lesson-details"><strong>${slotTitle(l)}</strong>${slotWarning()}${slotRecords(l)}</div></li>`;
  return `<li class="week-lesson"><div class="week-lesson-time"><time>${esc(l.start)}</time><time>${esc(l.end)}</time></div><div class="week-lesson-details"><strong>${esc(l.subject)}</strong><span class="week-lesson-room">${ic('door','sm')}<span>${roomMarkup(l.room)}</span></span>${l.teacher||l.group&&l.group!==target?`<span class="week-lesson-teacher">${[l.teacher,!l.combined&&l.group!==target?l.group:''].filter(Boolean).map(esc).join(' · ')}</span>`:''}${combinedGroups(l,true)}${l.changed?'<span class="week-lesson-change">Расписание изменилось</span>':''}</div></li>`;
 }

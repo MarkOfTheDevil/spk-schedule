@@ -308,10 +308,10 @@ html,body{overflow-x:hidden}body{overscroll-behavior-x:none}#motion-content{over
 
 /* On phones the page scrolls in the space above navigation; wide and short windows keep the rail. */
 @media (max-width:719px) and (orientation:portrait), (max-width:499px), (max-width:719px) and (min-height:561px){
- #app-shell:not([hidden]){display:grid;grid-template-rows:minmax(0,1fr) auto;min-height:0;height:100vh;height:100dvh;padding-bottom:var(--system-bottom);overflow:hidden}
+ #app-shell:not([hidden]){display:grid;grid-template-rows:minmax(0,1fr) auto;min-height:0;height:100vh;height:100dvh;padding-top:var(--system-top);padding-bottom:var(--system-bottom);overflow:hidden}
  #app-shell>.shell{display:block;min-height:0;overflow-y:auto;overflow-x:hidden;overscroll-behavior-y:contain;scrollbar-width:none}
  #app-shell>.shell::-webkit-scrollbar{display:none}
- #app-shell .page-area{padding-bottom:12px}
+ #app-shell .page-area{padding-top:16px;padding-bottom:12px}
  #app-shell>.bottom-nav{position:relative;inset:auto;transform:none;width:min(calc(100% - var(--system-left) - var(--system-right) - 12px),480px);justify-self:center;margin:0 var(--system-right) 7px var(--system-left);padding:4px;gap:2px;border-radius:17px;background:var(--panel);container-type:inline-size}
  .bottom-nav .nav-btn{min-height:48px;padding:4px 0;gap:3px;justify-content:center;border-radius:11px}
  .bottom-nav .nav-btn .ico{width:19px;height:19px}
@@ -658,8 +658,20 @@ html,body{overflow-x:hidden}body{overscroll-behavior-x:none}#motion-content{over
 
 .statusline.source-ribbon.has-refresh-label{grid-template-columns:minmax(0,1fr) auto}
 .source-refresh.iconbtn.has-text{width:auto;padding-inline:9px;gap:5px;font-size:12px}
-.rooms-status{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));overflow:visible}
+.rooms-status{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));overflow:visible}
 .rooms-status button{white-space:normal;overflow-wrap:anywhere}
 .rooms-count{margin:8px 0}
 .reminder-target{margin:0;line-height:1.45}
 .crk-room-label{white-space:break-spaces}
+
+
+.group-variants,.group-variant{display:grid;min-width:0;gap:6px}
+.group-variants{gap:10px}
+.group-variant+.group-variant{padding-top:10px;border-top:1px solid currentColor;border-color:color-mix(in srgb,currentColor 15%,transparent)}
+.group-variant .variant-context{font-size:.77em}
+.group-variant .meta,.group-variant .updated{margin:0}
+
+.room-period-picker{margin:12px 0}
+.room-period-picker h3{margin:0 0 5px}
+.room-periods{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px;overflow:visible}
+.room-periods button{min-width:0;min-height:44px;padding:4px 0}
