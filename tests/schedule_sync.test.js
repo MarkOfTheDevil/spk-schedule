@@ -39,6 +39,22 @@ test('refresh downloads one ZIP and passes its XLSX files to existing parsers',a
  }finally{delete global.fflate;}
 });
 
+test('imports a locally selected ZIP without making a network request',async()=>{
+ global.fflate={unzipSync(_archive,{filter}){for(const name of ['Расписание ЦРК.xlsx','основное расписание.xlsx'])filter({name,originalSize:4});return {'Расписание ЦРК.xlsx':new Uint8Array([3]),'основное расписание.xlsx':new Uint8Array([4])};}};
+ const parsed=[],file={size:22,arrayBuffer:async()=>zipHeader().buffer};
+ const client=sync.create({
+  fetch:async()=>{throw Error('Network should not be used for a local import');},
+  getData:()=>({schema:1,groups:[]}),
+  parse:(id,bytes)=>{parsed.push([id,bytes[0]]);return {schema:1,groups:[],fetchedAt:1};},
+  validate:()=>true,save:async()=>{},apply:()=>{},status:()=>{}
+ });
+ try{
+  const result=await client.importArchive(file);
+  assert.equal(result.ok,true);
+  assert.deepEqual(parsed,[['spk',4],['crk',3]]);
+ }finally{delete global.fflate;}
+});
+
 test('rejects ambiguous unlabelled workbooks',()=>{
  global.fflate={unzipSync(_archive,{filter}){for(const name of ['one.xlsx','two.xlsx'])filter({name,originalSize:2});return {'one.xlsx':new Uint8Array([1]),'two.xlsx':new Uint8Array([2])};}};
  try{assert.throws(()=>sync.extractWorkbooks(zipHeader()),/Не удалось определить таблицы/);}

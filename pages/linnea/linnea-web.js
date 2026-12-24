@@ -128,13 +128,15 @@ const LinneaWeb=(()=>{
  }
  function sourceFile(id){
   if(!['spk','crk'].includes(id))return;
-  const tab=window.open('about:blank','_blank');
-  if(!tab){flash('Разрешите открытие новой вкладки для таблицы расписания');return;}
-  tab.opener=null;
-  void SpkSync.fetchWorkbook(id).then(bytes=>{
-   const url=URL.createObjectURL(new Blob([bytes],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}));
-   tab.location.href=url;setTimeout(()=>URL.revokeObjectURL(url),300000);
-  }).catch(error=>{tab.close();flash(error.message||'Не удалось открыть таблицу расписания');});
+  window.open(SpkSync.ARCHIVE_URL,'_blank','noopener,noreferrer');
+ }
+ function importScheduleArchive(){
+  const input=document.createElement('input');input.type='file';input.accept='.zip,application/zip';input.onchange=async()=>{
+   const file=input.files?.[0];if(!file)return;
+   const result=await sync?.importArchive(file);
+   if(result?.ok)flash('Расписание обновлено из ZIP-архива');
+   else if(result?.error)flash(result.error);
+  };input.click();
  }
  function theme(){
   const root=document.documentElement;
@@ -160,6 +162,6 @@ const LinneaWeb=(()=>{
   S.scheduleMode=share?.range||'day';S.parityMode=share?.mode||'auto';
   navigate('schedule',{entity:target.name,parity:''});setDate(selected);
  }
- return Object.freeze({start,refreshSchedule,readReminder,updateReminder,toggleReminder,testReminder,
+ return Object.freeze({start,refreshSchedule,importScheduleArchive,readReminder,updateReminder,toggleReminder,testReminder,
   exportSettings,importSettings,share,install,installed,sourceFile,theme,consumeLink});
 })();
