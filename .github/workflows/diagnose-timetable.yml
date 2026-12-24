@@ -20,23 +20,9 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          python3 - <<'PY'
-          import io, urllib.request, zipfile, hashlib
-          for url in ['https://www.spospk.ru/rasp.xlsx','http://www.spospk.ru/rasp.xlsx']:
-              try:
-                  req=urllib.request.Request(url,headers={'User-Agent':'Mozilla/5.0 (SPK Schedule diagnostics)'})
-                  with urllib.request.urlopen(req,timeout=25) as r:
-                      content=r.read(8*1024*1024+1)
-                  if not 22<=len(content)<=8*1024*1024:raise ValueError('Invalid size')
-                  with zipfile.ZipFile(io.BytesIO(content)) as z:
-                      if 'xl/workbook.xml' not in z.namelist():raise ValueError('Invalid workbook')
-                  open('schedule.xlsx','wb').write(content)
-                  print('COLLEGE SOURCE:',url,'SHA256:',hashlib.sha256(content).hexdigest())
-                  break
-              except Exception as e:
-                  print('Unavailable:',url,str(e))
-          else:raise RuntimeError('Original source unavailable; cannot establish current schedule')
-          PY
+          python3 tools/fetch_schedule.py --output-dir timetable-source
+          test -s timetable-source/schedule.xlsx
+          cp timetable-source/schedule.xlsx schedule.xlsx
 
       - name: Install workbook reader
         run: python3 -m pip install --disable-pip-version-check openpyxl==3.1.5

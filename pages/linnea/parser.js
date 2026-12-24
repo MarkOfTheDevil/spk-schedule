@@ -1,6 +1,6 @@
 'use strict';
 (function(root){
-  const MAX_FILE_BYTES=8*1024*1024, SOURCE='http://www.spospk.ru/rasp.xlsx';
+  const MAX_FILE_BYTES=8*1024*1024, SOURCE='http://cloud.itspk.ru/public.php/dav/files/ggZEB8ocEozt52Y/?accept=zip';
   const DAYS=['ПОНЕДЕЛЬНИК','ВТОРНИК','СРЕДА','ЧЕТВЕРГ','ПЯТНИЦА','СУББОТА'];
   const clean=s=>String(s||'').replace(/\u00a0/g,' ').replace(/\s+/g,' ').trim();
   const nodes=(n,tag)=>Array.from(n.getElementsByTagNameNS('*',tag));

@@ -9,6 +9,8 @@ on:
       - "pages/build-linnea.py"
       - "pages/linnea-joint.test.js"
       - "pages/linnea/**"
+      - "tools/fetch_schedule.py"
+      - "tests/test_schedule_source.py"
   schedule:
     - cron: "37 */2 * * *"
   workflow_dispatch:
@@ -40,72 +42,11 @@ jobs:
           for script in _site/*.js; do node --check "$script"; done
           node --test pages/linnea-joint.test.js
 
-      - name: Download and validate current Excel files
-        shell: bash
-        run: |
-          python3 - <<'PY'
-          import io
-          from pathlib import Path
-          import urllib.request
-          import zipfile
-          import hashlib
-          import json
-          import datetime
-          import xml.etree.ElementTree as ET
-          provenance = {}
-          root = Path("_site/api")
-          root.mkdir(parents=True, exist_ok=True)
-          base = "https://markofthedevil.github.io/spk-schedule/api/"
-          for output_name, source in (
-              ("schedule.xlsx", "rasp.xlsx"),
-              ("rasp_crk.xlsx", "rasp_crk.xlsx"),
-          ):
-              urls = [
-                  "https://www.spospk.ru/" + source,
-                  "http://www.spospk.ru/" + source,
-                  base + output_name,
-              ]
-              for url in urls:
-                  try:
-                      request = urllib.request.Request(
-                          url, headers={"User-Agent": "Mozilla/5.0 (SPK Schedule)", "Accept": "*/*"}
-                      )
-                      with urllib.request.urlopen(request, timeout=25) as response:
-                          content = response.read(8 * 1024 * 1024 + 1)
-                      if not 22 <= len(content) <= 8 * 1024 * 1024:
-                          raise ValueError("File size is invalid")
-                      with zipfile.ZipFile(io.BytesIO(content)) as z:
-                          if "xl/workbook.xml" not in z.namelist():
-                              raise ValueError("Not an XLSX workbook")
-                          modified = ""
-                          if "docProps/core.xml" in z.namelist():
-                              meta = ET.fromstring(z.read("docProps/core.xml"))
-                              for node in meta.iter():
-                                  if node.tag.endswith("}modified") or node.tag == "modified":
-                                      modified = (node.text or "").strip()
-                                      break
-                      (root / output_name).write_bytes(content)
-                      provenance[output_name] = {
-                          "available": True,
-                          "source": "college" if "spospk.ru/" in url else "github-pages-fallback",
-                          "sourceModified": modified,
-                          "checkedAt": datetime.datetime.now(datetime.timezone.utc).isoformat(),
-                          "sizeBytes": len(content),
-                          "sha256": hashlib.sha256(content).hexdigest()
-                      }
-                      print(f"Fetched {output_name}: {len(content)} bytes from {url}, workbook modified {modified}, SHA256 {provenance[output_name]['sha256']}")
+      - name: Download and validate timetable archive
+        run: python3 tools/fetch_schedule.py --output-dir _site/api
 
-                      break
-                  except Exception as exc:
-                      print(f"WARNING: {url}: {exc}")
-              else:
-                  provenance[output_name] = {"available": False, "source": "bundled-json-only"}
-                  print(f"WARNING: {output_name} could not be refreshed; PWA includes cached JSON")
-          (root / "source-status.json").write_text(
-              json.dumps({"schemaVersion": 1, "sources": provenance}, ensure_ascii=False, indent=2) + "\n",
-              encoding="utf-8"
-          )
-          PY
+      - name: Test timetable archive handling
+        run: python3 -m unittest discover -s tests -p test_schedule_source.py
 
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v5
