@@ -245,7 +245,7 @@ function health(){
  }).join('')}</section>
  <button class="btn full" data-action="refresh" ${S.loading?'disabled':''}>${ic('refresh')}${S.loading?'Проверяем источники…':'Обновить оба источника'}</button>
  <button class="btn secondary full" data-action="schedule-import" ${S.loading?'disabled':''}>Выбрать скачанный ZIP</button>
- <p class="note">Если браузер блокирует прямое обновление, скачайте архив и выберите его здесь.</p>
+ <p class="note">Сначала нажмите «Скачать ZIP», затем вернитесь сюда и выберите сохранённый архив с устройства.</p>
  <p class="source-note ${feedback?.warning?'warn':''}" role="status" ${feedback?'':'hidden'}>${esc(feedback?.text||'')}</p>
  <details id="source-help" class="surface settings-fold"><summary>Как обновляется расписание ${ic('down','sm')}</summary><p class="note">Если новый файл не читается, остаётся последняя рабочая копия. Расписание также проверяется при запуске и возвращении в приложение.</p></details></div>`;
 }

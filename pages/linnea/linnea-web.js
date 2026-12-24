@@ -131,12 +131,18 @@ const LinneaWeb=(()=>{
   window.open(SpkSync.ARCHIVE_URL,'_blank','noopener,noreferrer');
  }
  function importScheduleArchive(){
-  const input=document.createElement('input');input.type='file';input.accept='.zip,application/zip';input.onchange=async()=>{
-   const file=input.files?.[0];if(!file)return;
+  const input=document.createElement('input');input.type='file';input.accept='.zip,application/zip';
+  Object.assign(input.style,{position:'fixed',left:'0',top:'0',width:'1px',height:'1px',opacity:'0'});
+  document.body.append(input);
+  const cleanup=()=>input.remove();
+  input.addEventListener('cancel',cleanup,{once:true});
+  input.onchange=async()=>{
+   const file=input.files?.[0];cleanup();if(!file)return;
    const result=await sync?.importArchive(file);
    if(result?.ok)flash('Расписание обновлено из ZIP-архива');
    else if(result?.error)flash(result.error);
   };input.click();
+  setTimeout(cleanup,60000);
  }
  function theme(){
   const root=document.documentElement;
