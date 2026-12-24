@@ -12,7 +12,7 @@ import xml.etree.ElementTree as ET
 import zipfile
 
 
-ARCHIVE_URL = "http://cloud.itspk.ru/public.php/dav/files/ggZEB8ocEozt52Y/?accept=zip"
+ARCHIVE_URL = "https://cloud.itspk.ru/public.php/dav/files/ggZEB8ocEozt52Y/?accept=zip"
 FALLBACK_BASE = "https://markofthedevil.github.io/spk-schedule/api/"
 MAX_ARCHIVE_BYTES = 64 * 1024 * 1024
 MAX_WORKBOOK_BYTES = 8 * 1024 * 1024
@@ -109,9 +109,9 @@ def extract_workbooks(content):
     }
 
 
-def _download(url, limit):
+def _download(url, limit, accept="*/*"):
     request = urllib.request.Request(
-        url, headers={"User-Agent": "Mozilla/5.0 (SPK Schedule)", "Accept": "*/*"}
+        url, headers={"User-Agent": "Mozilla/5.0 (SPK Schedule)", "Accept": accept}
     )
     with urllib.request.urlopen(request, timeout=25) as response:
         content = response.read(limit + 1)
@@ -126,7 +126,9 @@ def refresh(output_dir):
     provenance = {}
     extracted = {}
     try:
-        extracted = extract_workbooks(_download(ARCHIVE_URL, MAX_ARCHIVE_BYTES))
+        extracted = extract_workbooks(
+            _download(ARCHIVE_URL, MAX_ARCHIVE_BYTES, "application/zip,*/*")
+        )
     except Exception as exc:
         print(f"WARNING: {ARCHIVE_URL}: {exc}")
 

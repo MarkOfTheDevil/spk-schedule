@@ -54,7 +54,7 @@
    if(daysSeen.size!==6)fail('В ЦРК не найдены все шесть учебных дней.');
   }
   if(seenWeeks.size!==2||!assigned)fail('Не найдены две недели или занятия ЦРК.');
-  const result={schema:1,source:'http://cloud.itspk.ru/public.php/dav/files/ggZEB8ocEozt52Y/?accept=zip',title:'Расписание ЦРК',fetchedAt,groups:[...groups.values()].sort((a,b)=>a.id<b.id?-1:1),mondayNotes:[],unassignedEntries,warningCount};
+  const result={schema:1,source:'https://cloud.itspk.ru/public.php/dav/files/ggZEB8ocEozt52Y/?accept=zip',title:'Расписание ЦРК',fetchedAt,groups:[...groups.values()].sort((a,b)=>a.id<b.id?-1:1),mondayNotes:[],unassignedEntries,warningCount};
   if(!root.SpkParser.validate(result))fail('В ЦРК найдены неподдерживаемые данные.');return result;
  }
  const api={parse};root.SpkCrkParser=api;if(typeof module!=='undefined')module.exports=api;
