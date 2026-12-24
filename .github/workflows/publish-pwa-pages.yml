@@ -9,8 +9,6 @@ on:
       - "pages/build-linnea.py"
       - "pages/linnea-joint.test.js"
       - "pages/linnea/**"
-      - "tools/fetch_schedule.py"
-      - "tests/test_schedule_source.py"
   schedule:
     - cron: "37 */2 * * *"
   workflow_dispatch:
@@ -41,12 +39,7 @@ jobs:
           python3 pages/build-linnea.py _site
           for script in _site/*.js; do node --check "$script"; done
           node --test pages/linnea-joint.test.js
-
-      - name: Download and validate timetable archive
-        run: python3 tools/fetch_schedule.py --output-dir _site/api
-
-      - name: Test timetable archive handling
-        run: python3 -m unittest discover -s tests -p test_schedule_source.py
+          node --test tests/schedule_sync.test.js
 
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v5

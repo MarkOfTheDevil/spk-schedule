@@ -127,8 +127,14 @@ const LinneaWeb=(()=>{
   flash('На iPhone: Safari → Поделиться → На экран «Домой». В Chrome: меню → Установить приложение.');
  }
  function sourceFile(id){
-  const file={spk:'schedule.xlsx',crk:'rasp_crk.xlsx'}[id];
-  if(file)window.open('api/'+file,'_blank','noopener,noreferrer');
+  if(!['spk','crk'].includes(id))return;
+  const tab=window.open('about:blank','_blank');
+  if(!tab){flash('Разрешите открытие новой вкладки для таблицы расписания');return;}
+  tab.opener=null;
+  void SpkSync.fetchWorkbook(id).then(bytes=>{
+   const url=URL.createObjectURL(new Blob([bytes],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}));
+   tab.location.href=url;setTimeout(()=>URL.revokeObjectURL(url),300000);
+  }).catch(error=>{tab.close();flash(error.message||'Не удалось открыть таблицу расписания');});
  }
  function theme(){
   const root=document.documentElement;

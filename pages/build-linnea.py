@@ -14,8 +14,7 @@ ROOT = Path(__file__).resolve().parents[1]
 PACKAGE = ROOT / "SPK-iPhone-PWA-GitHub-Pages-3.0.0.zip"
 SOURCE = ROOT / "pages" / "linnea"
 FALLBACKS = (
-    "schedule.json", "schedule-crk.json", "schedule-sync.js",
-    "store.js", "vendor/fflate.js",
+    "schedule.json", "schedule-crk.json", "store.js", "vendor/fflate.js",
 )
 
 
